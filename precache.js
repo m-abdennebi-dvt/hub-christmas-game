@@ -1,5 +1,5 @@
 /* Fichier généré par tools/build.mjs : ne pas modifier à la main. */
-self.PRECACHE_VERSION = '5b539bb5aa';
+self.PRECACHE_VERSION = 'f2501c3156';
 self.PRECACHE_FILES = [
   "./",
   "./attract/attente.gif",
