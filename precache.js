@@ -1,5 +1,5 @@
 /* Fichier généré par tools/build.mjs : ne pas modifier à la main. */
-self.PRECACHE_VERSION = '8dffa3c1d8';
+self.PRECACHE_VERSION = '56ef278f4e';
 self.PRECACHE_FILES = [
   "./",
   "./css/common.css",
