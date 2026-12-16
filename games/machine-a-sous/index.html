@@ -3,62 +3,92 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#0b1d33">
-  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#a3121f">
   <title>Machine à sous de Noël</title>
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="slot.css">
 </head>
 <body>
-  <main class="layout">
-    <section class="machine" id="machine">
-      <div class="marquee">
-        <div class="lights" id="lights-top"></div>
-        <h1>Jackpot de Noël</h1>
-      </div>
+  <!-- Branche de sapin réutilisée pour les décorations des coins -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="branch">
+        <path d="M5 95 L95 5" stroke="#5b3a1e" stroke-width="4" stroke-linecap="round"/>
+        <g stroke="#1e7a3c" stroke-width="5" stroke-linecap="round">
+          <path d="M20 80 L8 62"/><path d="M20 80 L38 92"/>
+          <path d="M35 65 L22 46"/><path d="M35 65 L54 77"/>
+          <path d="M50 50 L38 31"/><path d="M50 50 L69 62"/>
+          <path d="M65 35 L54 18"/><path d="M65 35 L82 46"/>
+          <path d="M80 20 L72 6"/><path d="M80 20 L94 28"/>
+        </g>
+        <g stroke="#2fa35a" stroke-width="3" stroke-linecap="round">
+          <path d="M27 72 L16 56"/><path d="M27 72 L45 84"/>
+          <path d="M42 57 L31 40"/><path d="M42 57 L61 69"/>
+          <path d="M57 42 L47 25"/><path d="M57 42 L75 54"/>
+          <path d="M72 27 L63 12"/><path d="M72 27 L88 37"/>
+        </g>
+      </g>
+    </defs>
+  </svg>
 
-      <div class="window">
-        <div class="reels" id="reels">
+  <div class="cabinet" id="cabinet">
+    <!-- Guirlande d'ampoules tout autour -->
+    <div class="bulbs top"></div>
+    <div class="bulbs bottom"></div>
+    <div class="bulbs left"></div>
+    <div class="bulbs right"></div>
+
+    <div class="deco tl"><svg viewBox="0 0 100 100"><use href="#branch"/></svg><span class="bauble red"></span></div>
+    <div class="deco bl"><svg viewBox="0 0 100 100"><use href="#branch"/></svg><span class="bauble blue"></span></div>
+    <div class="deco tr"><svg viewBox="0 0 100 100"><use href="#branch"/></svg><span class="bauble gold"></span></div>
+    <div class="deco br"><svg viewBox="0 0 100 100"><use href="#branch"/></svg><span class="bauble red"></span></div>
+
+    <div class="inner">
+      <div class="window" id="window">
+        <span class="arrow left" aria-hidden="true"></span>
+        <div class="reels">
           <div class="reel"><div class="strip"></div></div>
           <div class="reel"><div class="strip"></div></div>
           <div class="reel"><div class="strip"></div></div>
         </div>
-        <div class="payline" aria-hidden="true"></div>
+        <span class="arrow right" aria-hidden="true"></span>
       </div>
 
-      <div class="lever" id="lever" aria-label="Levier" role="button">
-        <div class="lever-arm"><div class="lever-ball"></div></div>
-      </div>
-    </section>
-
-    <aside class="panel">
-      <div class="panel-top">
+      <aside class="controls">
         <div class="credits" aria-live="polite">
-          <span class="credits-label">Crédits</span>
-          <span class="credits-value" id="credits">100</span>
+          <span class="label">Crédits</span>
+          <span class="value" id="credits">100</span>
         </div>
-        <button class="icon-btn" data-action="mute" aria-label="Son">🔊</button>
-      </div>
-
-      <div class="message" id="message">Mise et tire le levier !</div>
-
-      <div class="bet">
-        <button class="bet-btn" id="bet-down" aria-label="Baisser la mise">−</button>
-        <div class="bet-display">
-          <span class="bet-label">Mise</span>
-          <span class="bet-value" id="bet">1</span>
+        <div class="bet">
+          <button class="bet-btn" id="bet-down" aria-label="Baisser la mise">−</button>
+          <div class="bet-display">
+            <span class="label">Mise</span>
+            <span class="value" id="bet">1</span>
+          </div>
+          <button class="bet-btn" id="bet-up" aria-label="Augmenter la mise">+</button>
         </div>
-        <button class="bet-btn" id="bet-up" aria-label="Augmenter la mise">+</button>
-      </div>
+        <button class="spin-btn" id="spin"><span id="spin-label">SPIN !</span></button>
+        <div class="small-row">
+          <button class="round-btn" data-action="mute" aria-label="Son">🔊</button>
+          <button class="round-btn" id="show-paytable" aria-label="Table des gains">📜</button>
+        </div>
+      </aside>
+    </div>
+  </div>
 
-      <button class="spin-btn" id="spin">TOURNER</button>
-      <button class="paytable-btn" id="show-paytable">Table des gains</button>
-    </aside>
-  </main>
+  <!-- Pop-up de fin de tour -->
+  <div class="result" id="result" hidden>
+    <div class="result-card" id="result-card">
+      <div class="result-title" id="result-title"></div>
+      <div class="result-symbols" id="result-symbols"></div>
+      <div class="result-amount" id="result-amount"></div>
+      <div class="result-hint">Touche pour continuer</div>
+    </div>
+  </div>
 
   <dialog class="paytable" id="paytable">
     <h2>Table des gains</h2>
-    <p>Aligne les symboles sur la ligne dorée.</p>
+    <p>Aligne 3 symboles au milieu, entre les flèches dorées.</p>
     <table id="paytable-rows"></table>
     <p class="small">Deux symboles identiques : mise × 2</p>
     <button class="close-btn" id="close-paytable">Fermer</button>
