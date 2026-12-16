@@ -20,7 +20,6 @@
     { id: '777', html: '<span class="sym-777">777</span>', weight: 2, pays: 25 },
     { id: 'jackpot', html: '<span class="sym-jackpot">JACKPOT</span>', weight: 1, pays: 50 },
   ];
-  const PAIR_PAYS = 2;
   const COST = 1;            // chaque partie coûte 1 crédit, pas de mise à choisir
   const START_CREDITS = 5;
   const SPIN_ROWS = 24;                       // symboles qui défilent avant l'arrêt
@@ -113,11 +112,9 @@
   }
 
   /* ---------- Résultat ---------- */
+  // Seule la ligne du milieu compte, et seulement avec 3 symboles identiques
   function evaluate([a, b, c]) {
-    if (a === b && b === c) return { win: COST * a.pays, kind: 'three', symbol: a, cells: [0, 1, 2] };
-    if (a === b) return { win: COST * PAIR_PAYS, kind: 'pair', symbol: a, cells: [0, 1] };
-    if (b === c) return { win: COST * PAIR_PAYS, kind: 'pair', symbol: b, cells: [1, 2] };
-    if (a === c) return { win: COST * PAIR_PAYS, kind: 'pair', symbol: a, cells: [0, 2] };
+    if (a === b && b === c) return { win: COST * a.pays, symbol: a, cells: [0, 1, 2] };
     return { win: 0 };
   }
 
@@ -216,19 +213,12 @@
       credits += result.win;
       highlight(result.cells);
       bumpCredits();
-      if (result.kind === 'three') {
-        const jackpot = result.symbol.pays >= 25;
-        cabinet.classList.add('winning');
-        showPopup({ kind: 'big', title: jackpot ? 'JACKPOT !' : 'GAGNÉ !', symbols: line, amount: `+${result.win}` }, 3500);
-        confetti(jackpot ? 80 : 40);
-        Kit.vibrate([80, 60, 80, 60, 200]);
-        playWin(true);
-      } else {
-        showPopup({ kind: 'win', title: 'GAGNÉ !', symbols: [result.symbol, result.symbol], amount: `+${result.win}` }, 2000);
-        confetti(12);
-        Kit.vibrate(60);
-        playWin(false);
-      }
+      const jackpot = result.symbol.pays >= 25;
+      cabinet.classList.add('winning');
+      showPopup({ kind: 'big', title: jackpot ? 'JACKPOT !' : 'GAGNÉ !', symbols: line, amount: `+${result.win} crédits` }, 3500);
+      confetti(jackpot ? 80 : 40);
+      Kit.vibrate([80, 60, 80, 60, 200]);
+      playWin(true);
     } else {
       showPopup({
         kind: 'lose',
