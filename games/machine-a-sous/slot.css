@@ -6,11 +6,11 @@
   --gold-2: #f5c542;
   --gold-3: #b8860b;
   --bulb: clamp(14px, 5.5dvh, 24px);      /* épaisseur de la bande d'ampoules */
-  --side-w: clamp(110px, 19vw, 190px);    /* colonne d'infos : crédits, consigne, son */
-  --reels-w: calc(100vw - 2 * var(--bulb) - var(--side-w) - 80px); /* place laissée aux rouleaux */
+  --side-w: clamp(100px, 17vw, 170px);    /* colonne d'infos : crédits, consigne, son */
+  --reels-w: calc(100vw - 2 * var(--bulb) - var(--side-w) - 60px); /* place laissée aux rouleaux */
   /* les rouleaux gardent leurs proportions (un peu plus larges que hauts) et prennent toute la hauteur */
   --cell: min(calc((100dvh - 2 * var(--bulb) - 26px) / 3), calc(var(--reels-w) / 3.75), 170px);
-  --reel-w: calc(var(--cell) * 1.2);
+  --reel-w: min(calc(var(--reels-w) / 3 - 8px), calc(var(--cell) * 1.9)); /* rouleaux larges : ils remplissent la place */
 }
 
 html, body { background: var(--cab-red-dark); overflow: hidden; }
@@ -127,7 +127,19 @@ body { padding: 0; }
   background: linear-gradient(180deg, rgba(0,0,0,.28), transparent 22%, transparent 78%, rgba(0,0,0,.28));
   pointer-events: none;
 }
-.strip { will-change: transform; }
+.strip { will-change: transform; position: relative; z-index: 1; }
+/* bande dorée derrière la rangée du milieu : seule cette ligne compte */
+.reel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--cell);
+  height: var(--cell);
+  background: linear-gradient(180deg, transparent, rgba(255, 214, 90, .28) 20%, rgba(255, 214, 90, .28) 80%, transparent);
+  border-top: 2px solid rgba(214, 160, 20, .55);
+  border-bottom: 2px solid rgba(214, 160, 20, .55);
+}
 .reel.blur .strip { filter: blur(1.5px); }
 
 /* Flèches dorées qui montrent la ligne gagnante */

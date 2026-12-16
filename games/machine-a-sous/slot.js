@@ -219,12 +219,12 @@
       if (result.kind === 'three') {
         const jackpot = result.symbol.pays >= 25;
         cabinet.classList.add('winning');
-        showPopup({ kind: 'big', title: jackpot ? 'JACKPOT !' : 'GAGNÉ !', symbols: line, amount: `+${result.win}` }, 3500);
+        showPopup({ kind: 'big', title: jackpot ? 'JACKPOT !' : 'GAGNÉ !', symbols: line, amount: `+${result.win} crédits` }, 3500);
         confetti(jackpot ? 80 : 40);
         Kit.vibrate([80, 60, 80, 60, 200]);
         playWin(true);
       } else {
-        showPopup({ kind: 'win', title: 'GAGNÉ !', symbols: [result.symbol, result.symbol], amount: `+${result.win}` }, 2000);
+        showPopup({ kind: 'win', title: 'Paire ! GAGNÉ !', symbols: [result.symbol, result.symbol], amount: `+${result.win} crédits` }, 2000);
         confetti(12);
         Kit.vibrate(60);
         playWin(false);
