@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#a3121f">
+  <title>Memory de Noël</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="branch">
+        <path d="M5 95 L95 5" stroke="#5b3a1e" stroke-width="4" stroke-linecap="round"/>
+        <g stroke="#1e7a3c" stroke-width="5" stroke-linecap="round">
+          <path d="M20 80 L8 62"/><path d="M20 80 L38 92"/>
+          <path d="M35 65 L22 46"/><path d="M35 65 L54 77"/>
+          <path d="M50 50 L38 31"/><path d="M50 50 L69 62"/>
+          <path d="M65 35 L54 18"/><path d="M65 35 L82 46"/>
+          <path d="M80 20 L72 6"/><path d="M80 20 L94 28"/>
+        </g>
+        <g stroke="#2fa35a" stroke-width="3" stroke-linecap="round">
+          <path d="M27 72 L16 56"/><path d="M27 72 L45 84"/>
+          <path d="M42 57 L31 40"/><path d="M42 57 L61 69"/>
+          <path d="M57 42 L47 25"/><path d="M57 42 L75 54"/>
+          <path d="M72 27 L63 12"/><path d="M72 27 L88 37"/>
+        </g>
+      </g>
+    </defs>
+  </svg>
+
+  <div class="cabinet" id="cabinet">
+    <div class="bulbs top"></div>
+    <div class="bulbs bottom"></div>
+    <div class="bulbs left"></div>
+    <div class="bulbs right"></div>
+
+    <div class="deco tl"><svg viewBox="0 0 100 100"><use href="#branch"/></svg><span class="bauble red"></span></div>
+    <div class="deco bl"><svg viewBox="0 0 100 100"><use href="#branch"/></svg><span class="bauble blue"></span></div>
+    <div class="deco tr"><svg viewBox="0 0 100 100"><use href="#branch"/></svg><span class="bauble gold"></span></div>
+    <div class="deco br"><svg viewBox="0 0 100 100"><use href="#branch"/></svg><span class="bauble red"></span></div>
+
+    <main class="stage" id="stage">
+      <div class="snow" aria-hidden="true"></div>
+      <header class="bar">
+        <h1>Memory de Noël</h1>
+        <div class="stats">
+          <span class="stat">⏱ <b id="time">0:00</b></span>
+          <span class="stat">🔄 <b id="moves">0</b></span>
+          <span class="stat">✨ <b id="pairs">0/9</b></span>
+        </div>
+      </header>
+      <div class="board" id="board"></div>
+      <p class="hint" id="hint">👆 Retourne deux cartes identiques !</p>
+    </main>
+  </div>
+
+  <div class="popup" id="popup" hidden>
+    <div class="card-pop">
+      <div class="pop-tag" id="pop-tag">Bravo !</div>
+      <div class="pop-emoji">🏆</div>
+      <div class="pop-title" id="pop-title">Toutes les paires !</div>
+      <div class="pop-stats" id="pop-stats"></div>
+      <div class="pop-best" id="pop-best"></div>
+      <div class="pop-hint">Touche pour rejouer</div>
+    </div>
+  </div>
+
+  <div class="celebration" id="celebration" aria-hidden="true"></div>
+
+  <!-- Facultatif : sons, vibrations et sauvegarde du hub. Le jeu marche aussi sans. -->
+  <script src="../../sdk/hub-sdk.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
