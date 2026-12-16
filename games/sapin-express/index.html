@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b1d33">
+  <title>Sapin Express</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game" id="game" data-phase="ready">
+    <div class="lights" aria-hidden="true"></div>
+    <svg id="scene" viewBox="0 0 1333 600" aria-hidden="true">
+      <defs>
+        <linearGradient id="fir-green" x2=".2" y2="1">
+          <stop stop-color="#55c47b"/>
+          <stop offset=".5" stop-color="#1e7a3c"/>
+          <stop offset="1" stop-color="#0c4b37"/>
+        </linearGradient>
+        <linearGradient id="gold" x2=".2" y2="1">
+          <stop stop-color="#fff1a8"/>
+          <stop offset=".5" stop-color="#f5c542"/>
+          <stop offset="1" stop-color="#b8860b"/>
+        </linearGradient>
+        <radialGradient id="moonlight">
+          <stop stop-color="#fff1a8" stop-opacity=".18"/>
+          <stop offset="1" stop-color="#fff1a8" stop-opacity="0"/>
+        </radialGradient>
+        <symbol id="fir" viewBox="0 0 120 180">
+          <path d="M55 135h10v45H55z" fill="#49392e"/>
+          <path d="M60 0 99 66H84l30 48H94l26 44H0l27-44H7l29-48H21Z" fill="#124f49"/>
+          <path d="m60 0 24 40-24-7-24 7ZM27 114l33-10 34 10H79l-19-5-20 5Z" fill="#b9e4e1" opacity=".5"/>
+        </symbol>
+        <symbol id="chalet" viewBox="0 0 210 175">
+          <path d="M23 64h164v97H23z" fill="#8e0f1a"/>
+          <path d="M16 74 105 8l91 66Z" fill="#502e30" stroke="#f8fbff" stroke-width="10" stroke-linejoin="round"/>
+          <path d="M36 94h37v37H36zm101 0h37v37h-37z" fill="#ffe8a0" stroke="#c98f3a" stroke-width="4"/>
+          <path d="M55 94v37m100-37v37M36 112h37m64 0h37" stroke="#ad5a2e" stroke-width="3"/>
+          <path d="M88 111q17-19 34 0v50H88z" fill="#3a2630"/>
+          <circle cx="113" cy="138" r="3" fill="#f5c542"/>
+          <path d="M24 79q81 28 162 0" fill="none" stroke="#31643c" stroke-width="5"/>
+          <g fill="#fff1a8">
+            <circle cx="35" cy="83" r="4"/><circle cx="61" cy="89" r="4"/>
+            <circle cx="89" cy="93" r="4"/><circle cx="118" cy="93" r="4"/>
+            <circle cx="148" cy="89" r="4"/><circle cx="176" cy="83" r="4"/>
+          </g>
+          <path d="M14 163h183" stroke="#f8fbff" stroke-width="10" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="gift" viewBox="0 0 60 65">
+          <path d="M5 23h50v39H5z" fill="#d0202f"/>
+          <path d="M1 19h58v13H1z" fill="#ed4b55"/>
+          <path d="M25 20h10v42H25z" fill="url(#gold)"/>
+          <path d="M30 20C-4 20 14-10 30 20c34 0 16-30 0 0Z" fill="none" stroke="#f5c542" stroke-width="5"/>
+        </symbol>
+        <g id="tier-art">
+          <path d="M150 0 296 62q9 4 0 9Q150 86 4 71q-9-5 0-9Z" fill="#052c27" transform="translate(0 5)"/>
+          <path d="M150 0 296 62q9 4 0 9Q150 86 4 71q-9-5 0-9Z" fill="url(#fir-green)" stroke="#62c882" stroke-width="1.5"/>
+          <path d="m150 0 66 28-35-4-29-11-28 14-40 1Z" fill="#f8fbff"/>
+          <path d="M31 52q119 39 238 0" fill="none" stroke="#f5c542" stroke-width="2.5"/>
+          <g fill="#d0202f" stroke="#fff1a8" stroke-width="1">
+            <circle cx="60" cy="59" r="6"/><circle cx="240" cy="59" r="6"/>
+          </g>
+          <circle cx="150" cy="69" r="6" fill="#f5c542"/>
+          <g fill="#fff1a8">
+            <circle cx="103" cy="67" r="2.5"/><circle cx="197" cy="67" r="2.5"/>
+          </g>
+        </g>
+      </defs>
+      <g id="scenery"></g>
+      <g id="snow"></g>
+      <g id="pedestal"></g>
+      <g id="preview" opacity=".16"></g>
+      <g id="stack"></g>
+      <g id="target" hidden>
+        <rect id="landing-zone" rx="12"/>
+        <path id="center-mark"/>
+      </g>
+      <g id="moving-tier" hidden><use href="#tier-art"/></g>
+      <g id="star" hidden>
+        <circle r="46" fill="url(#moonlight)"/>
+        <path d="m0-26 8 17 19 3-14 13 3 19L0 17l-16 9 3-19-14-13 19-3Z" fill="url(#gold)" stroke="#fff1a8" stroke-width="2"/>
+      </g>
+    </svg>
+
+    <header class="hud">
+      <div class="brand">
+        <span class="eyebrow">L'atelier de Noël</span>
+        <h1>Sapin <span>Express</span></h1>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Étages</span><output id="level">0 / 7</output></div>
+        <div class="stat"><span>Points</span><output id="score">0</output></div>
+        <div class="stat record"><span>Record</span><output id="best">0</output></div>
+      </div>
+      <button class="mute" id="mute" type="button" aria-label="Couper le son" aria-pressed="false">🔊</button>
+    </header>
+
+    <div class="intro" id="intro">
+      <span class="eyebrow">La fabrique des sapins</span>
+      <h2>Un doigt.<br>Un grand sapin.</h2>
+      <p>Aligne les 7 étages.<br>Fais briller l'étoile !</p>
+    </div>
+    <button id="playfield" type="button" aria-label="Commencer une partie de Sapin Express" aria-describedby="hint"></button>
+    <p class="feedback" id="feedback" role="status" hidden></p>
+    <p class="hint" id="hint"><span class="tap-dot" aria-hidden="true"></span><span id="hint-text">Touche n'importe où pour jouer</span></p>
+    <p class="storage-notice" id="storage-notice" role="status" hidden>Réglages non sauvegardés sur cet appareil.</p>
+  </main>
+
+  <div class="celebration" id="celebration" aria-hidden="true"></div>
+  <section class="result" id="result" role="dialog" aria-modal="true" aria-labelledby="result-title" aria-describedby="result-detail" hidden>
+    <div class="result-card" id="result-card">
+      <span class="eyebrow">La fabrique des sapins</span>
+      <h2 id="result-title"></h2>
+      <p id="result-detail"></p>
+      <p class="result-score"><span id="result-score">0</span> <small>points</small></p>
+      <button id="continue" type="button">Touche pour continuer</button>
+    </div>
+  </section>
+
+  <script src="../../sdk/hub-sdk.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

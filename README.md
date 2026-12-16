@@ -7,6 +7,19 @@ après une première ouverture avec internet, elle marche **entièrement hors li
 Le hub est **générique** : il ne connaît aucun jeu à l'avance. Chaque jeu est un dossier
 autonome dans `games/`, et un script les découvre tout seul.
 
+## Sapin Express 🎄
+
+[Sapin Express](games/sapin-express/index.html) se joue avec un seul doigt, en paysage :
+touche la grande aire de jeu pour commencer, puis appuie quand le sommet de l'étage mobile
+est dans le halo doré. Empile 7 étages pour allumer l'étoile !
+
+- Une pose rapporte 100 points, ou 150 si elle est parfaitement centrée.
+- Sept poses parfaites donnent un bonus de 300 points.
+- Un étage hors du halo termine la manche. Le résultat se ferme après 3 secondes ou d'un toucher.
+- Le record reste sur l'appareil. Le petit bouton de son partage le réglage du hub.
+- Pas de panneau de commandes : toute la zone sous la barre d'informations est tactile.
+  Sur ordinateur, le bouton de jeu accepte aussi Espace et Entrée.
+
 ## Ajouter un jeu
 
 1. Déposez votre jeu dans `games/<nom-du-dossier>/`. La seule obligation : un `index.html`.
