@@ -21,8 +21,8 @@
     { id: 'jackpot', html: '<span class="sym-jackpot">JACKPOT</span>', weight: 1, pays: 50 },
   ];
   const PAIR_PAYS = 2;
-  const BETS = [1, 2, 5, 10];
-  const START_CREDITS = 100;
+  const COST = 1;            // chaque partie coûte 1 crédit, pas de mise à choisir
+  const START_CREDITS = 5;
   const SPIN_ROWS = 24;                       // symboles qui défilent avant l'arrêt
   const REEL_DURATIONS = [1300, 1750, 2200];  // ms, les rouleaux s'arrêtent l'un après l'autre
 
@@ -30,9 +30,7 @@
   const reels = [...document.querySelectorAll('.reel')];
   const cabinet = $('cabinet');
   const creditsEl = $('credits');
-  const betEl = $('bet');
-  const spinBtn = $('spin');
-  const spinLabel = $('spin-label');
+  const hintText = $('hint-text');
   const popup = $('result');
 
   const totalWeight = SYMBOLS.reduce((sum, s) => sum + s.weight, 0);
@@ -47,26 +45,22 @@
   const symHtml = (s) => `<span class="sym">${s.html}</span>`;
 
   /* ---------- État sauvegardé dans le téléphone ---------- */
-  let credits = parseInt(localStorage.getItem('slot.credits'), 10);
+  const CREDITS_KEY = 'slot.credits.v2'; // nouvelle clé : tout le monde repart à 5 crédits
+  let credits = parseInt(localStorage.getItem(CREDITS_KEY), 10);
   if (!Number.isFinite(credits) || credits < 0) credits = START_CREDITS;
-  let betIndex = Math.min(parseInt(localStorage.getItem('slot.bet'), 10) || 0, BETS.length - 1);
   let spinning = false;
   const visible = reels.map(() => [randomSymbol(), randomSymbol(), randomSymbol()]);
 
   function save() {
-    localStorage.setItem('slot.credits', String(credits));
-    localStorage.setItem('slot.bet', String(betIndex));
+    localStorage.setItem(CREDITS_KEY, String(credits));
   }
-  const bet = () => BETS[betIndex];
 
   function render() {
     creditsEl.textContent = credits;
-    betEl.textContent = bet();
-    $('bet-down').disabled = spinning || betIndex === 0;
-    $('bet-up').disabled = spinning || betIndex === BETS.length - 1;
-    spinLabel.textContent = credits === 0 && !spinning ? 'RECHARGER' : 'SPIN !';
-    spinBtn.style.fontSize = credits === 0 && !spinning ? '0.7em' : '';
-    spinBtn.disabled = spinning;
+    cabinet.classList.toggle('idle', !spinning);
+    if (spinning) hintText.textContent = 'Ça tourne…';
+    else if (credits === 0) hintText.textContent = 'Plus de crédits ! Touche la machine pour en recevoir';
+    else hintText.textContent = 'Touche la machine pour jouer !';
   }
 
   /* ---------- Dessin des rouleaux ---------- */
@@ -120,10 +114,10 @@
 
   /* ---------- Résultat ---------- */
   function evaluate([a, b, c]) {
-    if (a === b && b === c) return { win: bet() * a.pays, kind: 'three', symbol: a, cells: [0, 1, 2] };
-    if (a === b) return { win: bet() * PAIR_PAYS, kind: 'pair', symbol: a, cells: [0, 1] };
-    if (b === c) return { win: bet() * PAIR_PAYS, kind: 'pair', symbol: b, cells: [1, 2] };
-    if (a === c) return { win: bet() * PAIR_PAYS, kind: 'pair', symbol: a, cells: [0, 2] };
+    if (a === b && b === c) return { win: COST * a.pays, kind: 'three', symbol: a, cells: [0, 1, 2] };
+    if (a === b) return { win: COST * PAIR_PAYS, kind: 'pair', symbol: a, cells: [0, 1] };
+    if (b === c) return { win: COST * PAIR_PAYS, kind: 'pair', symbol: b, cells: [1, 2] };
+    if (a === c) return { win: COST * PAIR_PAYS, kind: 'pair', symbol: a, cells: [0, 2] };
     return { win: 0 };
   }
 
@@ -184,15 +178,17 @@
     clearTimeout(popupTimer);
     popupTimer = setTimeout(hidePopup, duration);
   }
+  let popupClosedAt = 0;
   function hidePopup() {
     clearTimeout(popupTimer);
     popup.hidden = true;
   }
-  popup.addEventListener('pointerdown', hidePopup);
+  // Le toucher qui ferme la pop-up ne doit pas relancer les rouleaux juste derrière
+  popup.addEventListener('pointerdown', () => { hidePopup(); popupClosedAt = Date.now(); });
 
   /* ---------- Un tour ---------- */
   async function spin() {
-    if (spinning) return;
+    if (spinning || Date.now() - popupClosedAt < 400) return;
     hidePopup();
 
     if (credits === 0) {
@@ -200,16 +196,12 @@
       save();
       render();
       bumpCredits();
-      showPopup({ kind: 'win', title: 'Cadeau !', symbols: [SYMBOLS[5]], amount: `+${START_CREDITS} crédits` }, 2000);
+      showPopup({ kind: 'win', title: 'Cadeau du Père Noël !', symbols: [SYMBOLS[5]], amount: `+${START_CREDITS} crédits` }, 2200);
       Kit.melody([[NOTE.G5, .1], [NOTE.C6, .2]]);
       return;
     }
-    if (credits < bet()) {
-      betIndex = BETS.findLastIndex((b) => b <= credits);
-    }
-
     spinning = true;
-    credits -= bet();
+    credits -= COST;
     save();
     clearHighlight();
     render();
@@ -242,7 +234,7 @@
         kind: 'lose',
         title: 'Perdu…',
         symbols: line,
-        amount: credits === 0 ? 'Plus de crédits : appuie sur RECHARGER' : 'Retente ta chance !',
+        amount: credits === 0 ? 'Plus de crédits… touche la machine pour en recevoir' : 'Touche la machine pour rejouer !',
       }, 1600);
       playLose();
     }
@@ -252,21 +244,21 @@
     render();
   }
 
-  /* ---------- Interactions ---------- */
-  spinBtn.addEventListener('click', spin);
+  /* ---------- Interactions : on touche la machine pour jouer ---------- */
+  cabinet.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return; // son et table des gains
+    spin();
+  });
+  cabinet.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) cabinet.classList.add('pressed'); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) =>
+    cabinet.addEventListener(t, () => cabinet.classList.remove('pressed')));
   document.addEventListener('keydown', (e) => {
     if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); spin(); }
-  });
-  $('bet-down').addEventListener('click', () => {
-    if (betIndex > 0) { betIndex--; Kit.click(); save(); render(); }
-  });
-  $('bet-up').addEventListener('click', () => {
-    if (betIndex < BETS.length - 1) { betIndex++; Kit.click(); save(); render(); }
   });
 
   const dialog = $('paytable');
   $('paytable-rows').innerHTML = [...SYMBOLS].reverse()
-    .map((s) => `<tr><td class="syms">${symHtml(s).repeat(3)}</td><td class="mult">× ${s.pays}</td></tr>`).join('');
+    .map((s) => `<tr><td class="syms">${symHtml(s).repeat(3)}</td><td class="mult">+${s.pays}</td></tr>`).join('');
   $('show-paytable').addEventListener('click', () => { Kit.click(); dialog.showModal(); });
   $('close-paytable').addEventListener('click', () => dialog.close());
 
