@@ -1,0 +1,372 @@
+/* « Ton cadeau de Noël ? » — même cadre que la machine à sous (ampoules, sapin),
+   avec un panneau bleu enneigé au centre. Plein écran, à l'horizontale, sans défilement. */
+:root {
+  --cab-red: #d0202f;
+  --cab-red-dark: #8e0f1a;
+  --gold-1: #fff1a8;
+  --gold-2: #f5c542;
+  --gold-3: #b8860b;
+  --blue-1: #2a5fc4;
+  --blue-2: #13348a;
+  --blue-3: #0a1f5c;
+  --bulb: clamp(14px, 5.5dvh, 24px);
+  /* taille d'un paquet : limitée par la hauteur et par la largeur */
+  --gift: min(calc(100dvh - 2 * var(--bulb) - 150px), calc((100vw - 2 * var(--bulb) - 120px) / 3 - 30px), 260px);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--cab-red-dark);
+  color: #fff;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+/* ---------- Cadre à ampoules (identique à la machine à sous) ---------- */
+.cabinet {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #ef3b48, var(--cab-red) 55%, var(--cab-red-dark));
+}
+.bulbs {
+  position: absolute;
+  --spacing: calc(var(--bulb) * 1.25);
+  background-image:
+    radial-gradient(circle, #fffbe6 0 18%, #ffe27a 30%, rgba(255, 196, 0, .55) 45%, transparent 62%),
+    radial-gradient(circle, #ffd9a0 0 16%, rgba(255, 150, 60, .5) 34%, transparent 58%);
+  background-size: var(--spacing) var(--spacing);
+  background-position: 0 center, calc(var(--spacing) / 2) center;
+  filter: drop-shadow(0 0 4px rgba(255, 220, 120, .8));
+  animation: chase 1.2s steps(2) infinite;
+}
+.bulbs.top, .bulbs.bottom { left: 0; right: 0; height: var(--bulb); background-repeat: repeat-x; }
+.bulbs.left, .bulbs.right {
+  top: var(--bulb); bottom: var(--bulb); width: var(--bulb); background-repeat: repeat-y;
+  background-position: center 0, center calc(var(--spacing) / 2);
+  animation-name: chase-y;
+}
+.bulbs.top { top: 0; }
+.bulbs.bottom { bottom: 0; animation-direction: reverse; }
+.bulbs.left { left: 0; animation-direction: reverse; }
+.bulbs.right { right: 0; }
+@keyframes chase { to { background-position: var(--spacing) center, calc(var(--spacing) * 1.5) center; } }
+@keyframes chase-y { to { background-position: center var(--spacing), center calc(var(--spacing) * 1.5); } }
+.cabinet.party .bulbs { animation-duration: .3s; }
+
+.deco { position: absolute; z-index: 3; width: calc(var(--bulb) * 3.2); height: calc(var(--bulb) * 3.2); pointer-events: none; }
+.deco svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .4)); }
+.deco.tl { top: -6px; left: -6px; transform: rotate(-90deg); }
+.deco.tr { top: -6px; right: -6px; }
+.deco.bl { bottom: -6px; left: -6px; transform: rotate(180deg); }
+.deco.br { bottom: -6px; right: -6px; transform: rotate(90deg); }
+.bauble {
+  position: absolute; left: 34%; top: 46%;
+  width: calc(var(--bulb) * .9); height: calc(var(--bulb) * .9);
+  border-radius: 50%;
+  box-shadow: inset -3px -3px 6px rgba(0, 0, 0, .35), 0 2px 3px rgba(0, 0, 0, .4);
+}
+.bauble::after { content: ""; position: absolute; left: 22%; top: 18%; width: 28%; height: 22%; border-radius: 50%; background: rgba(255, 255, 255, .8); }
+.bauble.red { background: radial-gradient(circle at 35% 35%, #ff7a7a, #c8102e); }
+.bauble.blue { background: radial-gradient(circle at 35% 35%, #8fd3ff, #1f5fbf); }
+.bauble.gold { background: radial-gradient(circle at 35% 35%, #fff3b0, #d4a017); }
+
+/* ---------- Panneau bleu enneigé ---------- */
+.stage {
+  position: absolute;
+  inset: var(--bulb);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 4px 12px;
+  overflow: hidden;
+  border: 4px solid var(--gold-2);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 35%, var(--blue-1), var(--blue-2) 60%, var(--blue-3));
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, .45);
+  cursor: pointer;
+}
+/* flocons qui tombent : deux couches de points blancs qui défilent */
+.snow {
+  position: absolute;
+  inset: -100px 0 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.9) 0 2px, transparent 3px),
+    radial-gradient(circle, rgba(255,255,255,.6) 0 1.5px, transparent 2.5px);
+  background-size: 70px 70px, 43px 43px;
+  background-position: 0 0, 20px 30px;
+  animation: snow 9s linear infinite;
+  opacity: .7;
+}
+@keyframes snow { to { background-position: 30px 700px, 50px 430px; } }
+
+h1 {
+  position: relative;
+  margin: 0;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(22px, 9dvh, 46px);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.05;
+  color: #fff;
+  text-shadow: 0 3px 0 var(--blue-3), 0 0 18px rgba(160, 210, 255, .8);
+}
+
+.hint {
+  position: relative;
+  margin: 0;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(16px, 6.5dvh, 32px);
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--gold-1);
+  text-shadow: 0 2px 0 var(--blue-3);
+  animation: breathe 1.4s ease-in-out infinite;
+}
+.hand { display: inline-block; animation: tap 1s ease-in-out infinite; }
+@keyframes tap { 50% { transform: translateY(-6px); } }
+@keyframes breathe { 50% { transform: scale(1.06); } }
+
+/* ---------- Les 3 paquets ---------- */
+.gifts {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 4vw, 44px);
+}
+.slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.tile {
+  position: relative;
+  width: calc(var(--gift) * 1.12);
+  height: calc(var(--gift) * 1.12);
+  border: 3px solid rgba(190, 225, 255, .8);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(120, 180, 255, .45), rgba(20, 50, 140, .55));
+  box-shadow: 0 0 14px rgba(150, 210, 255, .55), inset 0 0 18px rgba(255, 255, 255, .15);
+  transition: opacity .3s, filter .3s, transform .15s;
+}
+.slot:active .tile { transform: scale(.96); }
+.round.chosen .slot:not(.picked) .tile { opacity: .55; filter: saturate(.6); }
+.round.revealed .slot:not(.picked) .tile { opacity: 1; filter: none; }
+.slot.picked .tile { border-color: var(--gold-2); box-shadow: 0 0 24px rgba(255, 215, 90, .9); }
+
+/* Étiquette au-dessus du paquet après ouverture */
+.tag {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  z-index: 4;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: clamp(10px, 3.4dvh, 14px);
+  font-weight: bold;
+  white-space: nowrap;
+  transform: translateX(-50%) scale(0);
+  transition: transform .3s cubic-bezier(.2, 1.6, .4, 1);
+}
+.slot.picked .tag { background: var(--gold-2); color: #7a0008; }
+.slot.missed .tag { background: #fff; color: var(--blue-2); }
+.round.revealed .slot .tag, .slot.picked.opened .tag { transform: translateX(-50%) scale(1); }
+
+/* Le paquet dessiné en CSS : boîte, couvercle, ruban, nœud */
+.gift {
+  --box: #d42a2a; --box-dark: #9e1616; --ribbon: #f5c542; --ribbon-dark: #c99a1a;
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  width: calc(var(--gift) * .8);
+  height: calc(var(--gift) * .8);
+  transform: translateX(-50%);
+}
+.gift.green { --box: #23a04f; --box-dark: #136b31; --ribbon: #e3242b; --ribbon-dark: #a3121f; }
+.gift.gold { --box: #f2c230; --box-dark: #b88a10; --ribbon: #eef1f5; --ribbon-dark: #a9b3c1; }
+.round.idle .gift { animation: wobble 2.6s ease-in-out infinite; }
+.round.idle .slot:nth-child(2) .gift { animation-delay: .4s; }
+.round.idle .slot:nth-child(3) .gift { animation-delay: .8s; }
+@keyframes wobble {
+  0%, 70%, 100% { transform: translateX(-50%) rotate(0); }
+  76% { transform: translateX(-50%) rotate(-5deg); }
+  82% { transform: translateX(-50%) rotate(5deg); }
+  88% { transform: translateX(-50%) rotate(-3deg); }
+  94% { transform: translateX(-50%) rotate(2deg); }
+}
+.gift.shake { animation: shake .55s ease-in-out; }
+@keyframes shake {
+  20% { transform: translateX(-54%) rotate(-7deg); }
+  40% { transform: translateX(-46%) rotate(7deg); }
+  60% { transform: translateX(-53%) rotate(-5deg); }
+  80% { transform: translateX(-48%) rotate(4deg); }
+}
+
+.box {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: 62%;
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg, transparent 43%, var(--ribbon) 43% 57%, transparent 57%),
+    linear-gradient(180deg, var(--box), var(--box-dark));
+  box-shadow: inset -8px -6px 0 rgba(0, 0, 0, .12), 0 6px 10px rgba(0, 0, 0, .35);
+}
+.gift.gold .box, .gift.gold .lid {
+  background-image:
+    linear-gradient(90deg, transparent 43%, var(--ribbon) 43% 57%, transparent 57%),
+    radial-gradient(circle, rgba(255, 255, 255, .7) 0 1px, transparent 2px),
+    linear-gradient(180deg, var(--box), var(--box-dark));
+  background-size: auto, 9px 9px, auto;
+}
+.lid {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  bottom: 58%;
+  height: 18%;
+  z-index: 2;
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg, transparent 43%, var(--ribbon) 43% 57%, transparent 57%),
+    linear-gradient(180deg, var(--box), var(--box-dark));
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .2);
+  transition: transform .6s cubic-bezier(.3, -0.3, .6, 1), opacity .6s;
+}
+/* nœud : deux boucles et un centre */
+.lid::before, .lid::after {
+  content: "";
+  position: absolute;
+  bottom: 85%;
+  width: 34%;
+  height: 120%;
+  border: calc(var(--gift) * .035) solid var(--ribbon);
+  border-radius: 50% 50% 40% 40%;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .12);
+}
+.lid::before { right: 50%; transform: rotate(-28deg); transform-origin: bottom right; }
+.lid::after { left: 50%; transform: rotate(28deg); transform-origin: bottom left; }
+.knot {
+  position: absolute;
+  left: 50%;
+  bottom: 88%;
+  width: 16%;
+  height: 50%;
+  border-radius: 40%;
+  background: var(--ribbon-dark);
+  transform: translateX(-50%);
+}
+.slot.opened .lid { transform: translate(30%, -260%) rotate(35deg); opacity: 0; }
+
+/* Ce qui sort du paquet */
+.prize {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(40%) scale(.3);
+  transition: transform .5s cubic-bezier(.2, 1.6, .4, 1), opacity .3s;
+  pointer-events: none;
+}
+.slot.opened .prize { opacity: 1; transform: translateY(0) scale(1); }
+.slot.opened .gift { opacity: .25; transition: opacity .6s .3s; }
+.prize-emoji { font-size: calc(var(--gift) * .45); line-height: 1.1; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .4)); }
+.prize-title {
+  font-size: clamp(11px, 3.6dvh, 16px);
+  font-weight: bold;
+  line-height: 1.15;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, .6);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- Pop-up du lot ---------- */
+.popup {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 10, 40, .55);
+  animation: fade .2s;
+}
+.popup[hidden] { display: none; }
+@keyframes fade { from { opacity: 0; } }
+.card {
+  position: relative;
+  width: min(80vw, 520px);
+  max-height: 92dvh;
+  padding: clamp(14px, 5dvh, 26px) 24px clamp(10px, 3dvh, 18px);
+  border: 5px solid var(--gold-2);
+  border-radius: 24px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 25%, #ff5964, #a3121f);
+  box-shadow: 0 0 0 4px #8e0f1a, 0 12px 30px rgba(0, 0, 0, .6);
+  animation: pop .4s cubic-bezier(.2, 1.6, .4, 1);
+}
+.card.jackpot { background: radial-gradient(circle at 50% 25%, #ffe680, #d49a00); color: #5a2b00; }
+.card.coal { background: radial-gradient(circle at 50% 25%, #5b6476, #22262f); }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+.card-tag {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  padding: 3px 16px;
+  border-radius: 99px;
+  background: var(--gold-2);
+  color: #7a0008;
+  font-weight: bold;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  transform: translateX(-50%);
+}
+.card-emoji { font-size: clamp(44px, 22dvh, 96px); line-height: 1.1; animation: bounce 1.2s ease-in-out infinite; }
+@keyframes bounce { 50% { transform: translateY(-8px) rotate(-4deg); } }
+.card-title {
+  margin-top: 4px;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(18px, 7dvh, 32px);
+  line-height: 1.1;
+  color: var(--gold-1);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .4);
+}
+.card.jackpot .card-title { color: #7a0008; text-shadow: none; }
+.card-message { margin-top: 6px; font-size: clamp(13px, 4.4dvh, 18px); line-height: 1.3; }
+.card-hint { margin-top: clamp(6px, 2.5dvh, 14px); font-size: 13px; opacity: .8; }
+
+/* ---------- Confettis ---------- */
+.celebration { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+.confetto { position: absolute; top: -40px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+/* ---------- Téléphone tenu à la verticale ---------- */
+@media (orientation: portrait) {
+  :root { --gift: min(calc((100dvh - 2 * var(--bulb) - 240px) / 3.6), calc(100vw - 2 * var(--bulb) - 140px), 200px); }
+  .gifts { flex-direction: column; gap: 14px; }
+}

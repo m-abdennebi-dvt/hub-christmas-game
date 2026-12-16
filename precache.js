@@ -1,5 +1,5 @@
 /* Fichier généré par tools/build.mjs : ne pas modifier à la main. */
-self.PRECACHE_VERSION = '6101c0561d';
+self.PRECACHE_VERSION = 'e9d64987b1';
 self.PRECACHE_FILES = [
   "./",
   "./css/common.css",
@@ -15,6 +15,11 @@ self.PRECACHE_FILES = [
   "./games/sapin-express/game.json",
   "./games/sapin-express/index.html",
   "./games/sapin-express/style.css",
+  "./games/ton-cadeau/game.js",
+  "./games/ton-cadeau/game.json",
+  "./games/ton-cadeau/index.html",
+  "./games/ton-cadeau/lots.js",
+  "./games/ton-cadeau/style.css",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",

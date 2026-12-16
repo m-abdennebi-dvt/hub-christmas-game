@@ -17,6 +17,15 @@
       "iconType": "emoji",
       "order": 2,
       "url": "games/sapin-express/index.html"
+    },
+    {
+      "id": "ton-cadeau",
+      "name": "Ton cadeau de Noël ?",
+      "description": "Choisis un paquet… et découvre ce que tu as raté !",
+      "icon": "🎁",
+      "iconType": "emoji",
+      "order": 2,
+      "url": "games/ton-cadeau/index.html"
     }
   ]
 }
