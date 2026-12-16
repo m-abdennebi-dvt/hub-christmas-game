@@ -81,6 +81,26 @@
     }
   };
 
+  /* Installé depuis l'écran d'accueil, le jeu est déjà en plein écran (manifest).
+     Ouvert dans un onglet Chrome, on passe en plein écran au premier toucher pour
+     cacher la barre d'adresse (le navigateur exige un geste de l'utilisateur). */
+  Hub.isInstalled = () =>
+    matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+
+  Hub.autoFullscreen = function () {
+    if (Hub.isInstalled()) return;
+    const enter = () => {
+      if (document.fullscreenElement) return;
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!req) return;
+      Promise.resolve(req.call(el, { navigationUI: 'hide' }))
+        .then(() => screen.orientation?.lock?.('landscape'))
+        .catch(() => {});
+    };
+    document.addEventListener('pointerup', enter, { capture: true });
+  };
+
   let wakeLock = null;
   async function keepAwake() {
     try {

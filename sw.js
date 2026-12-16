@@ -1,7 +1,7 @@
 /* Service worker : met tout le jeu en cache pour qu'il marche sans internet.
    Quand vous modifiez un fichier, augmentez VERSION pour que les téléphones
    téléchargent la nouvelle version à leur prochaine connexion. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `hub-noel-${VERSION}`;
 
 const FILES = [

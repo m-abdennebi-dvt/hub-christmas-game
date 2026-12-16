@@ -280,6 +280,7 @@
   Hub.startSnow(40);
   Hub.wireTopbar();
   Hub.registerServiceWorker('../../sw.js');
+  Hub.autoFullscreen();
   drawStill();
   render();
 })();

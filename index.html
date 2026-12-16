@@ -76,6 +76,20 @@
     }
     .featured .badge { background: var(--gold); color: #5a3b00; font-weight: bold; }
     .offline-note { margin-top: 26px; font-size: 13px; opacity: .6; text-align: center; }
+
+    /* Téléphone à l'horizontale : les 3 jeux sur une ligne, sans défilement */
+    @media (orientation: landscape) {
+      body { overflow: hidden; height: 100dvh; }
+      .topbar { position: absolute; top: 0; left: 0; right: 0; }
+      main { justify-content: center; padding: 8px 76px; height: 100dvh; }
+      h1 { margin: 0; font-size: clamp(26px, 9dvh, 44px); }
+      .subtitle { margin: 2px 0 clamp(8px, 4dvh, 22px); }
+      .games { grid-template-columns: 1.4fr 1fr 1fr; max-width: 820px; }
+      .game, .game.featured { grid-column: auto; min-height: clamp(120px, 50dvh, 220px); }
+      .game .emoji { font-size: clamp(40px, 14dvh, 64px); }
+      .game.featured .emoji { font-size: clamp(52px, 18dvh, 84px); }
+      .offline-note { margin-top: clamp(6px, 3dvh, 20px); }
+    }
   </style>
 </head>
 <body>
@@ -114,6 +128,7 @@
     Hub.startSnow();
     Hub.wireTopbar();
     Hub.registerServiceWorker('sw.js');
+    Hub.autoFullscreen();
 
     document.querySelectorAll('[data-soon]').forEach((el) =>
       el.addEventListener('click', () => { Hub.click(); Hub.toast('Ce jeu arrive bientôt 🎅'); }));
