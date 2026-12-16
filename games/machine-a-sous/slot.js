@@ -62,10 +62,9 @@
   function render() {
     creditsEl.textContent = credits;
     betEl.textContent = bet();
-    $('bet-down').disabled = spinning || betIndex === 0;
-    $('bet-up').disabled = spinning || betIndex === BETS.length - 1;
+    $('bet-btn').disabled = spinning;
     spinLabel.textContent = credits === 0 && !spinning ? 'RECHARGER' : 'SPIN !';
-    spinBtn.style.fontSize = credits === 0 && !spinning ? '0.7em' : '';
+    spinBtn.style.fontSize = credits === 0 && !spinning ? 'clamp(10px, 3.4dvh, 15px)' : '';
     spinBtn.disabled = spinning;
   }
 
@@ -184,15 +183,17 @@
     clearTimeout(popupTimer);
     popupTimer = setTimeout(hidePopup, duration);
   }
+  let popupClosedAt = 0;
   function hidePopup() {
     clearTimeout(popupTimer);
     popup.hidden = true;
   }
-  popup.addEventListener('pointerdown', hidePopup);
+  // Le toucher qui ferme la pop-up ne doit pas relancer les rouleaux juste derrière
+  popup.addEventListener('pointerdown', () => { hidePopup(); popupClosedAt = Date.now(); });
 
   /* ---------- Un tour ---------- */
   async function spin() {
-    if (spinning) return;
+    if (spinning || Date.now() - popupClosedAt < 400) return;
     hidePopup();
 
     if (credits === 0) {
@@ -257,12 +258,16 @@
   document.addEventListener('keydown', (e) => {
     if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); spin(); }
   });
-  $('bet-down').addEventListener('click', () => {
-    if (betIndex > 0) { betIndex--; Kit.click(); save(); render(); }
+  // Mise : un toucher passe à la suivante (1 → 2 → 5 → 10 → 1), sans dépasser les crédits
+  $('bet-btn').addEventListener('click', () => {
+    if (spinning) return;
+    do { betIndex = (betIndex + 1) % BETS.length; } while (betIndex > 0 && BETS[betIndex] > credits);
+    Kit.click();
+    save();
+    render();
   });
-  $('bet-up').addEventListener('click', () => {
-    if (betIndex < BETS.length - 1) { betIndex++; Kit.click(); save(); render(); }
-  });
+  // Toucher les rouleaux lance aussi la partie : la plus grande cible de l'écran
+  $('window').addEventListener('click', spin);
 
   const dialog = $('paytable');
   $('paytable-rows').innerHTML = [...SYMBOLS].reverse()

@@ -78,6 +78,9 @@ Le jeu de référence est `games/machine-a-sous/` : inspirez-vous-en, sans le co
   qui se ferme seule après 1,5 à 3,5 s ou d'un toucher :
   « GAGNÉ ! » (vert), « JACKPOT ! » ou gros gain (rouge + confettis), « Perdu… » (bleu nuit),
   avec le détail (symboles, points) et la mention « Touche pour continuer ».
+- **Place à l'écran** : le jeu domine. Les commandes tiennent dans une colonne étroite (environ 12 % de la largeur)
+  ou en surimpression. Un seul gros bouton d'action, les réglages en petites icônes rondes, et la zone de jeu
+  elle-même est tactile (toucher les rouleaux lance la partie, par exemple).
 - **Feedback** : petit son et vibration courte (15–60 ms) à chaque action importante.
 
 ## 5. Le SDK facultatif
