@@ -1,49 +1,88 @@
 # Hub de Noël 🎄
 
-Hub de mini-jeux de Noël, pensé pour un téléphone Android (testé pour un Samsung Galaxy A22).
+Hub de mini-jeux pour un téléphone Android tenu à l'horizontale (pensé pour un Samsung Galaxy A22).
 C'est une PWA (application web installable) en HTML/CSS/JS pur, sans dépendance :
-une fois ouverte une première fois avec internet, elle marche **entièrement hors ligne**.
+après une première ouverture avec internet, elle marche **entièrement hors ligne**.
 
-## Mini-jeux
+Le hub est **générique** : il ne connaît aucun jeu à l'avance. Chaque jeu est un dossier
+autonome dans `games/`, et un script les découvre tout seul.
 
-| Jeu | Dossier |
+## Ajouter un jeu
+
+1. Déposez votre jeu dans `games/<nom-du-dossier>/`. La seule obligation : un `index.html`.
+   Le jeu peut être fait avec ce que vous voulez, il fonctionne aussi tout seul, sans le hub.
+2. (Facultatif) Ajoutez un `game.json` pour choisir le nom et l'icône :
+   ```json
+   {
+     "name": "Memory de Noël",
+     "icon": "🧠",
+     "order": 2,
+     "description": "Retrouve les paires !"
+   }
+   ```
+   `icon` accepte un emoji ou une image du dossier (`"icon.png"`). Sans `game.json`, le hub prend
+   le nom du dossier, et `icon.png` s'il existe (sinon 🎮). `"hidden": true` masque un jeu.
+3. Lancez le script, puis commitez et poussez :
+   ```sh
+   node tools/build.mjs
+   git add -A && git commit -m "Ajout du jeu memory" && git push
+   ```
+
+C'est tout : la carte apparaît dans le hub, **tous les fichiers du dossier** sont mis en cache hors
+ligne, et les téléphones récupèrent la nouvelle version à leur prochaine connexion.
+
+Pour partir d'un exemple qui marche : `node tools/new-game.mjs memory "Memory de Noël" 🧠`
+(copie `tools/template/` dans `games/memory/` et relance le script).
+
+Pour ne jamais oublier le script : `node tools/build.mjs --install-hook` (il se lancera à chaque commit).
+
+### Règles pour qu'un jeu marche bien dans le hub
+
+- Utilisez des **chemins relatifs** (`style.css`, `img/sapin.png`), jamais `/style.css`.
+- Pas de ressources sur internet (polices Google, CDN…) : elles ne marcheraient pas hors ligne.
+  Mettez tout dans le dossier du jeu.
+- Prévoyez l'écran **à l'horizontale, sans défilement** (ex. tailles en `dvh`).
+- Laissez le coin **en haut à gauche** libre : le hub y ajoute le bouton 🏠 de retour au menu.
+
+### SDK facultatif
+
+Un jeu peut inclure `<script src="../../sdk/hub-sdk.js"></script>` pour avoir `HubSDK` :
+sons (`sound`, `melody`), `vibrate`, sauvegarde (`save` / `load`), `exit()` pour revenir au menu,
+et le réglage du son du hub (`muted`). Voir l'en-tête de `sdk/hub-sdk.js`.
+
+## Comment ça marche
+
+| Fichier | Rôle |
 | --- | --- |
-| 🎰 Machine à sous de Noël | `games/machine-a-sous/` |
+| `index.html`, `css/hub.css`, `js/hub.js` | Le menu : lit `games/registry.json`, ouvre un jeu dans un cadre plein écran |
+| `games/<jeu>/` | Un jeu autonome (+ `game.json` facultatif) |
+| `games/registry.json` | **Généré** : la liste des jeux |
+| `precache.js` | **Généré** : les fichiers à mettre en cache et la version |
+| `sw.js` | Service worker (hors ligne), à ne pas modifier |
+| `sdk/hub-sdk.js` | Outils facultatifs pour les jeux |
+| `tools/` | Scripts (jamais envoyés au téléphone) |
 
-Les crédits de la machine à sous sont fictifs et enregistrés sur le téléphone.
+Le jeu s'ouvre dans un cadre par-dessus le menu, sans changer de page : le plein écran est conservé,
+et le bouton Retour d'Android revient au menu.
 
-## Mettre en ligne avec GitHub Pages
+## Mettre en ligne (GitHub Pages)
 
-1. Dans le dépôt GitHub : **Settings → Pages**.
-2. *Source* : **Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save**.
-3. Après une minute, le site est à l'adresse `https://<votre-compte>.github.io/hub-christmas-game/`.
-
-> GitHub Pages sur un dépôt **privé** demande un compte GitHub payant (Pro, Team…).
-> Avec un compte gratuit, le dépôt doit être public.
+Settings → Pages → *Deploy from a branch* → `main`, dossier `/ (root)`.
+Le site : https://m-abdennebi-dvt.github.io/hub-christmas-game/
 
 ## Installer sur le téléphone
 
-1. Ouvrir l'adresse du site dans **Chrome** (avec internet, une seule fois).
-2. Attendre le message « ✔ Prêt à jouer hors ligne » en bas du hub.
-3. Menu **⋮ → Ajouter à l'écran d'accueil → Installer**.
-4. Lancer le jeu depuis l'icône « Hub Noël » : il s'ouvre en plein écran, sans barre Chrome.
-5. Vérifier en mode avion : le jeu doit se lancer normalement.
+1. Ouvrir le site dans **Chrome** (avec internet, une seule fois) et attendre « ✔ Prêt à jouer hors ligne ».
+2. Menu **⋮ → Installer l'application** (pas « Créer un raccourci »).
+3. Lancer depuis l'icône « Hub Noël » : plein écran, à l'horizontale, sans barre Chrome.
+4. Vérifier en mode avion.
 
 ## Verrouiller le téléphone sur le jeu (épinglage d'écran)
 
-1. **Paramètres → Sécurité et confidentialité → Autres paramètres de sécurité → Épingler des fenêtres** : activer.
-   (Activer aussi « Demander le code PIN avant de désépingler ».)
-2. Ouvrir le jeu, appuyer sur le bouton **Applications récentes** (▥).
-3. Appuyer sur l'icône du Hub Noël en haut de sa fenêtre → **Épingler cette application**.
-4. Pour sortir : appuyer longuement sur **Retour + Applications récentes** en même temps.
-
-## Ajouter un mini-jeu
-
-1. Créer un dossier `games/<nom-du-jeu>/` avec son `index.html` (s'inspirer de la machine à sous :
-   il inclut `../../css/common.css` et `../../js/common.js`).
-2. Ajouter sa carte dans `index.html` (le hub).
-3. Ajouter ses fichiers dans la liste `FILES` de `sw.js` **et augmenter `VERSION`**
-   (sinon les téléphones garderont l'ancienne version en cache).
+1. **Paramètres → Sécurité et confidentialité → Autres paramètres de sécurité → Épingler des fenêtres** : activer
+   (et « Demander le code PIN avant de désépingler »).
+2. Ouvrir le jeu, bouton **Applications récentes**, icône de l'app → **Épingler cette application**.
+3. Pour sortir : appui long sur **Retour + Applications récentes**.
 
 ## Tester sur un ordinateur
 
@@ -51,4 +90,4 @@ Les crédits de la machine à sous sont fictifs et enregistrés sur le télépho
 python3 -m http.server 8000
 ```
 
-Puis ouvrir http://localhost:8000 dans Chrome.
+Puis ouvrir http://localhost:8000 dans Chrome (outils de développement → mode appareil, à l'horizontale).

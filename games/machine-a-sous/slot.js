@@ -118,7 +118,7 @@
       strip.style.transform = 'translateY(0)';
 
       // petits "tic" pendant que le rouleau tourne
-      const ticker = setInterval(() => Hub.tone(900 + index * 120, 0.03, { type: 'square', volume: 0.025 }), 90);
+      const ticker = setInterval(() => Kit.tone(900 + index * 120, 0.03, { type: 'square', volume: 0.025 }), 90);
       setTimeout(() => reel.classList.remove('blur'), duration * 0.75);
 
       setTimeout(() => {
@@ -127,8 +127,8 @@
         fillStrip(strip, final); // on ne garde que les 3 symboles visibles
         strip.style.transition = 'none';
         strip.style.transform = 'translateY(0)';
-        Hub.tone(180, 0.12, { type: 'triangle', volume: 0.2 });
-        Hub.vibrate(25);
+        Kit.tone(180, 0.12, { type: 'triangle', volume: 0.2 });
+        Kit.vibrate(25);
         resolve();
       }, duration + 30);
     });
@@ -157,13 +157,13 @@
   function playWin(big) {
     if (big) {
       // Air de « Vive le vent » (domaine public)
-      Hub.melody([
+      Kit.melody([
         [NOTE.E5, .2], [NOTE.E5, .2], [NOTE.E5, .4],
         [NOTE.E5, .2], [NOTE.E5, .2], [NOTE.E5, .4],
         [NOTE.E5, .2], [NOTE.G5, .2], [NOTE.C5, .3], [NOTE.D5, .1], [NOTE.E5, .6],
       ], { tempo: 0.9 });
     } else {
-      Hub.melody([[NOTE.C5, .1], [NOTE.E5, .1], [NOTE.G5, .1], [NOTE.C6, .25]]);
+      Kit.melody([[NOTE.C5, .1], [NOTE.E5, .1], [NOTE.G5, .1], [NOTE.C6, .25]]);
     }
   }
 
@@ -199,7 +199,7 @@
       render();
       bumpCredits();
       setMessage('Le Père Noël te redonne 100 crédits 🎅');
-      Hub.melody([[NOTE.G5, .1], [NOTE.C6, .2]]);
+      Kit.melody([[NOTE.G5, .1], [NOTE.C6, .2]]);
       return;
     }
     if (credits < bet()) {
@@ -214,7 +214,7 @@
     setMessage('Ça tourne… 🎶');
     render();
     pullLever();
-    Hub.vibrate(15);
+    Kit.vibrate(15);
 
     const finals = reels.map(() => [randomSymbol(), randomSymbol(), randomSymbol()]);
     await Promise.all(finals.map((final, i) => spinReel(i, final, REEL_DURATIONS[i])));
@@ -231,10 +231,10 @@
         const jackpot = result.symbol.pays >= 25;
         setMessage(`${jackpot ? 'JACKPOT ! ' : 'Bravo ! '}${result.symbol.icon.repeat(3)} +${result.win}`, true);
         confetti(jackpot ? 70 : 35);
-        Hub.vibrate([80, 60, 80, 60, 200]);
+        Kit.vibrate([80, 60, 80, 60, 200]);
       } else {
         setMessage(`Deux ${result.symbol.icon} : +${result.win}`, true);
-        Hub.vibrate(60);
+        Kit.vibrate(60);
       }
       playWin(big);
     } else {
@@ -259,16 +259,16 @@
   });
 
   $('bet-down').addEventListener('click', () => {
-    if (betIndex > 0) { betIndex--; Hub.click(); save(); render(); }
+    if (betIndex > 0) { betIndex--; Kit.click(); save(); render(); }
   });
   $('bet-up').addEventListener('click', () => {
-    if (betIndex < BETS.length - 1) { betIndex++; Hub.click(); save(); render(); }
+    if (betIndex < BETS.length - 1) { betIndex++; Kit.click(); save(); render(); }
   });
 
   const dialog = $('paytable');
   $('paytable-rows').innerHTML = [...SYMBOLS].reverse()
     .map((s) => `<tr><td>${s.icon.repeat(3)}</td><td class="mult">× ${s.pays}</td></tr>`).join('');
-  $('show-paytable').addEventListener('click', () => { Hub.click(); dialog.showModal(); });
+  $('show-paytable').addEventListener('click', () => { Kit.click(); dialog.showModal(); });
   $('close-paytable').addEventListener('click', () => dialog.close());
 
   // Guirlande lumineuse du fronton
@@ -277,10 +277,8 @@
 
   window.addEventListener('resize', () => { if (!spinning) drawStill(); });
 
-  Hub.startSnow(40);
-  Hub.wireTopbar();
-  Hub.registerServiceWorker('../../sw.js');
-  Hub.autoFullscreen();
+  Kit.startSnow(40);
+  Kit.wireTopbar();
   drawStill();
   render();
 })();
