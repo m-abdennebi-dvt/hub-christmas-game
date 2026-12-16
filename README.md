@@ -95,7 +95,7 @@ en boucle par-dessus tout. Un toucher la ferme et on retrouve l'écran où l'on 
   `ffmpeg -i attente.gif -movflags +faststart -pix_fmt yuv420p -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -an attente.mp4`
 
 Pour tester sans attendre 30 s, ajoutez `?attente=5` à l'adresse du hub (5 secondes).
-Le fichier `attract/attente.gif` actuel est un GIF de test, à remplacer.
+Le fichier `attract/attente.gif` actuel est le GIF retenu ; pour le changer, remplacez-le par un fichier du même nom.
 
 ## Comment ça marche
 
