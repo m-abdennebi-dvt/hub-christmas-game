@@ -54,16 +54,15 @@
         <span class="arrow right" aria-hidden="true"></span>
       </div>
 
-      <aside class="controls">
+      <aside class="side">
         <div class="credits" aria-live="polite">
           <span class="label">Crédits</span>
-          <span class="value" id="credits">100</span>
+          <span class="value" id="credits">5</span>
         </div>
-        <button class="bet" id="bet-btn" aria-label="Changer la mise">
-          <span class="label">Mise</span>
-          <span class="value">×<span id="bet">1</span></span>
-        </button>
-        <button class="spin-btn" id="spin"><span id="spin-label">SPIN !</span></button>
+        <div class="hint" id="hint">
+          <span class="hand" aria-hidden="true">👈</span>
+          <span id="hint-text">Touche la machine pour jouer !</span>
+        </div>
         <div class="small-row">
           <button class="round-btn" data-action="mute" aria-label="Son">🔊</button>
           <button class="round-btn" id="show-paytable" aria-label="Table des gains">📜</button>
@@ -86,7 +85,7 @@
     <h2>Table des gains</h2>
     <p>Aligne 3 symboles au milieu, entre les flèches dorées.</p>
     <table id="paytable-rows"></table>
-    <p class="small">Deux symboles identiques : mise × 2</p>
+    <p class="small">Deux symboles identiques : +2 crédits. Chaque partie coûte 1 crédit.</p>
     <button class="close-btn" id="close-paytable">Fermer</button>
   </dialog>
 
