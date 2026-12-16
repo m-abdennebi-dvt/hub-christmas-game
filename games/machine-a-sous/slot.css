@@ -1,0 +1,277 @@
+.stage {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px 18px;
+}
+
+.credits {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 16px;
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, .3);
+}
+.credits-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+.credits-value { font-size: 24px; font-weight: bold; color: var(--gold); font-variant-numeric: tabular-nums; }
+.credits-value.bump { animation: bump .4s; }
+@keyframes bump { 50% { transform: scale(1.35); } }
+
+/* ---------- Le corps de la machine ---------- */
+.machine {
+  --cell: min(26vw, 110px);
+  position: relative;
+  width: min(calc(100vw - 64px), 400px);
+  margin-right: 30px; /* place pour le levier */
+  padding: 14px 14px 18px;
+  border: 4px solid var(--gold);
+  border-radius: 28px;
+  background:
+    repeating-linear-gradient(135deg, rgba(255,255,255,.06) 0 14px, transparent 14px 28px),
+    linear-gradient(180deg, var(--red), var(--red-dark));
+  box-shadow: 0 10px 0 rgba(0, 0, 0, .35), inset 0 0 0 4px rgba(0, 0, 0, .15);
+}
+
+.marquee {
+  position: relative;
+  margin-bottom: 12px;
+  padding: 14px 8px 10px;
+  border-radius: 16px;
+  background: var(--night);
+  text-align: center;
+}
+.marquee h1 {
+  margin: 0;
+  font-size: clamp(22px, 7vw, 32px);
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(255, 209, 102, .7);
+}
+.lights {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.lights span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+  animation: blink 1s infinite;
+}
+.lights span:nth-child(odd) { background: var(--red); box-shadow: 0 0 8px var(--red); animation-delay: .5s; }
+.machine.winning .lights span { animation-duration: .25s; }
+@keyframes blink { 50% { opacity: .25; } }
+
+/* ---------- Rouleaux ---------- */
+.window {
+  position: relative;
+  padding: 8px;
+  border-radius: 16px;
+  background: #1b1b1b;
+  box-shadow: inset 0 4px 12px rgba(0, 0, 0, .7);
+}
+.reels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.reel {
+  position: relative;
+  height: calc(var(--cell) * 3);
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #cfd8e3, #fff 30%, #fff 70%, #cfd8e3);
+}
+/* ombre haut/bas pour l'effet cylindre */
+.reel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.35), transparent 25%, transparent 75%, rgba(0,0,0,.35));
+  pointer-events: none;
+}
+.strip { will-change: transform; }
+.symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--cell);
+  font-size: calc(var(--cell) * .62);
+  line-height: 1;
+}
+.reel.blur .strip { filter: blur(1.5px); }
+.symbol.win { animation: pulse .5s ease-in-out infinite alternate; }
+@keyframes pulse { to { transform: scale(1.2); filter: drop-shadow(0 0 10px var(--gold)); } }
+
+.payline {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+  opacity: .75;
+  pointer-events: none;
+}
+
+.message {
+  min-height: 2.6em;
+  margin: 12px 0 10px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, .25);
+  font-size: 17px;
+  font-weight: bold;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.message.win { color: var(--gold); }
+
+/* ---------- Commandes ---------- */
+.controls { display: flex; gap: 10px; align-items: stretch; }
+.bet {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, .3);
+}
+.bet-btn {
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 12px;
+  background: var(--snow);
+  color: var(--red-dark);
+  font-size: 26px;
+  font-weight: bold;
+}
+.bet-btn:active { transform: scale(.92); }
+.bet-btn:disabled { opacity: .4; }
+.bet-display { display: flex; flex-direction: column; align-items: center; min-width: 44px; }
+.bet-label { font-size: 11px; text-transform: uppercase; opacity: .8; }
+.bet-value { font-size: 22px; font-weight: bold; }
+
+.spin-btn {
+  flex: 1;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #2fc46e, var(--green));
+  color: #fff;
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: .06em;
+  box-shadow: 0 6px 0 #0f6633;
+}
+.spin-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #0f6633; }
+.spin-btn:disabled { filter: grayscale(.6); opacity: .7; }
+
+/* ---------- Levier ---------- */
+.lever {
+  position: absolute;
+  top: 34%;
+  right: -34px;
+  width: 30px;
+  height: 120px;
+  touch-action: none;
+}
+.lever::before { /* socle */
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 22px;
+  height: 46px;
+  border-radius: 0 10px 10px 0;
+  background: #8d99ae;
+  border: 3px solid var(--gold);
+  border-left: none;
+}
+.lever-arm {
+  position: absolute;
+  left: 6px;
+  bottom: 22px;
+  width: 8px;
+  height: 100px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ccc, #fff, #aaa);
+  transform-origin: bottom center;
+  transition: transform .25s;
+}
+.lever-ball {
+  position: absolute;
+  top: -14px;
+  left: -10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a8a, var(--red) 55%, var(--red-dark));
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .4);
+}
+.lever.pulled .lever-arm { transform: scaleY(-.6); }
+
+.paytable-btn {
+  margin-top: 16px;
+  padding: 10px 18px;
+  border: 2px solid rgba(255, 255, 255, .3);
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .08);
+  color: var(--snow);
+  font-size: 15px;
+}
+
+/* ---------- Table des gains ---------- */
+.paytable {
+  width: min(90vw, 360px);
+  border: 4px solid var(--gold);
+  border-radius: 20px;
+  background: var(--night);
+  color: var(--snow);
+  text-align: center;
+}
+.paytable::backdrop { background: rgba(0, 0, 0, .6); }
+.paytable h2 { margin: 4px 0; color: var(--gold); }
+.paytable table { width: 100%; margin: 10px 0; border-collapse: collapse; }
+.paytable td { padding: 4px; font-size: 22px; }
+.paytable td.mult { font-size: 18px; font-weight: bold; color: var(--gold); text-align: right; }
+.paytable .small { font-size: 14px; opacity: .8; }
+.close-btn {
+  margin-top: 6px;
+  padding: 10px 26px;
+  border: none;
+  border-radius: 12px;
+  background: var(--red);
+  color: #fff;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* ---------- Confettis de victoire ---------- */
+.celebration { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+.confetto {
+  position: absolute;
+  top: -40px;
+  font-size: 28px;
+  animation: fall linear forwards;
+}
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(720deg); }
+}
+
+@media (max-height: 640px) {
+  .machine { --cell: min(22vw, 84px); }
+  .marquee { padding: 8px; }
+}

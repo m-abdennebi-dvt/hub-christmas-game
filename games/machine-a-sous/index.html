@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b1d33">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Machine à sous de Noël</title>
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icons/icon-192.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="slot.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="icon-btn" href="../../index.html" aria-label="Retour au hub">🏠</a>
+    <div class="credits" aria-live="polite">
+      <span class="credits-label">Crédits</span>
+      <span class="credits-value" id="credits">100</span>
+    </div>
+    <button class="icon-btn" data-action="mute" aria-label="Son">🔊</button>
+  </header>
+
+  <main class="stage">
+    <div class="machine" id="machine">
+      <div class="marquee">
+        <div class="lights" id="lights-top"></div>
+        <h1>Jackpot de Noël</h1>
+      </div>
+
+      <div class="window">
+        <div class="reels" id="reels">
+          <div class="reel"><div class="strip"></div></div>
+          <div class="reel"><div class="strip"></div></div>
+          <div class="reel"><div class="strip"></div></div>
+        </div>
+        <div class="payline" aria-hidden="true"></div>
+      </div>
+
+      <div class="message" id="message">Mise et tire le levier !</div>
+
+      <div class="controls">
+        <div class="bet">
+          <button class="bet-btn" id="bet-down" aria-label="Baisser la mise">−</button>
+          <div class="bet-display">
+            <span class="bet-label">Mise</span>
+            <span class="bet-value" id="bet">1</span>
+          </div>
+          <button class="bet-btn" id="bet-up" aria-label="Augmenter la mise">+</button>
+        </div>
+        <button class="spin-btn" id="spin">TOURNER</button>
+      </div>
+
+      <div class="lever" id="lever" aria-label="Levier" role="button">
+        <div class="lever-arm"><div class="lever-ball"></div></div>
+      </div>
+    </div>
+
+    <button class="paytable-btn" id="show-paytable">Table des gains</button>
+  </main>
+
+  <dialog class="paytable" id="paytable">
+    <h2>Table des gains</h2>
+    <p>Aligne les symboles sur la ligne dorée.</p>
+    <table id="paytable-rows"></table>
+    <p class="small">Deux symboles identiques : mise × 2</p>
+    <button class="close-btn" id="close-paytable">Fermer</button>
+  </dialog>
+
+  <div class="celebration" id="celebration" aria-hidden="true"></div>
+
+  <script src="../../js/common.js"></script>
+  <script src="slot.js"></script>
+</body>
+</html>
