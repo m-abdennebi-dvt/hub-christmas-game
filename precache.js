@@ -1,7 +1,8 @@
 /* Fichier généré par tools/build.mjs : ne pas modifier à la main. */
-self.PRECACHE_VERSION = 'f175d8b5b4';
+self.PRECACHE_VERSION = 'f297a754fc';
 self.PRECACHE_FILES = [
   "./",
+  "./attract/attente.gif",
   "./css/common.css",
   "./css/hub.css",
   "./games/machine-a-sous/base.css",

@@ -46,12 +46,12 @@
   }
 
   async function loadGames() {
+    let registry = {};
     try {
-      const res = await fetch('games/registry.json');
-      games = (await res.json()).games || [];
-    } catch (e) {
-      games = [];
-    }
+      registry = await (await fetch('games/registry.json')).json();
+    } catch (e) { /* registre absent : aucun jeu */ }
+    games = registry.games || [];
+    Attract.setup(registry.attract);
     gamesEl.replaceChildren(...games.map(card));
     if (!games.length) {
       gamesEl.innerHTML = '<p class="empty">Aucun jeu pour l\'instant. Ajoute un dossier dans games/ puis lance node tools/build.mjs.</p>';
@@ -86,6 +86,10 @@
     frame.allow = 'autoplay; fullscreen; screen-wake-lock';
     frame.src = game.url;
     frame.dataset.id = game.id;
+    // les touchers dans le jeu comptent aussi comme de l'activité (le jeu est sur la même origine)
+    frame.addEventListener('load', () => {
+      try { Attract.watch(frame.contentWindow); } catch (e) { /* jeu sur une autre origine */ }
+    });
     player.prepend(frame);
   }
 
@@ -101,6 +105,70 @@
   window.addEventListener('message', (e) => {
     if (e.origin === location.origin && e.data?.type === 'hub:exit') closeGame();
   });
+
+  /* ---------- Vidéo d'attente après un moment d'inactivité ---------- */
+  const Attract = (() => {
+    // ?attente=5 dans l'adresse pour tester avec 5 secondes
+    const seconds = Number(new URLSearchParams(location.search).get('attente')) || 30;
+    const DELAY = seconds * 1000;
+    const box = document.getElementById('attract');
+    const mediaBox = document.getElementById('attract-media');
+    let media = null;
+    let timer = null;
+    let closedAt = 0;
+
+    function show() {
+      if (!media || !box.hidden) return;
+      box.hidden = false;
+      if (media.tagName === 'VIDEO') {
+        media.currentTime = 0;
+        media.play().catch(() => {});
+      } else {
+        media.src = media.dataset.src; // recharger le GIF le relance depuis le début
+      }
+    }
+    function hide() {
+      box.hidden = true;
+      if (media?.tagName === 'VIDEO') media.pause();
+      closedAt = Date.now();
+    }
+    function activity() {
+      clearTimeout(timer);
+      if (media) timer = setTimeout(show, DELAY);
+    }
+    function watch(win) {
+      ['pointerdown', 'keydown', 'wheel'].forEach((type) =>
+        win.addEventListener(type, activity, { capture: true, passive: true }));
+    }
+
+    // Le toucher qui ferme l'écran d'attente ne doit rien déclencher derrière
+    box.addEventListener('pointerdown', (e) => { e.stopPropagation(); hide(); activity(); });
+    window.addEventListener('click', (e) => {
+      if (Date.now() - closedAt < 350) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); else activity(); });
+
+    return {
+      watch,
+      setup(config) {
+        if (!config?.src) return;
+        if (config.type === 'video') {
+          media = document.createElement('video');
+          Object.assign(media, { src: config.src, muted: true, loop: true, playsInline: true, preload: 'auto' });
+          media.setAttribute('muted', '');
+          media.setAttribute('playsinline', '');
+        } else {
+          media = document.createElement('img');
+          media.alt = '';
+          media.dataset.src = config.src;
+          media.src = config.src;
+        }
+        mediaBox.replaceChildren(media);
+        watch(window);
+        activity();
+      },
+    };
+  })();
 
   /* ---------- Hors ligne ---------- */
   if ('serviceWorker' in navigator) {

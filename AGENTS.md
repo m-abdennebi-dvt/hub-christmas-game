@@ -59,7 +59,10 @@ Les dossiers qui commencent par `_` ou `.` sont ignorés (pratique pour un broui
    (`<id>.score`), ou utilisez `HubSDK.save/load` qui le fait pour vous.
 9. **Aucun argent réel** : crédits et scores sont fictifs. Rien qui ressemble à un paiement, un pari réel
    ou une collecte de données personnelles.
-10. **Ne modifiez pas** `sw.js`, `games/registry.json` ni `precache.js` à la main, ni les fichiers d'un
+10. **Écran d'attente** : après 30 s sans toucher, le hub couvre le jeu avec la vidéo d'attente
+    (`attract/`, voir le README). Un toucher la ferme et le jeu reprend tel quel. Le jeu n'a rien à faire,
+    mais il ne doit pas compter sur un toucher continu (un chrono qui tourne peut continuer pendant l'attente).
+11. **Ne modifiez pas** `sw.js`, `games/registry.json` ni `precache.js` à la main, ni les fichiers d'un
     autre jeu ou du hub, sauf si la demande le dit.
 
 ## 4. Le style maison (à suivre pour la cohérence)
