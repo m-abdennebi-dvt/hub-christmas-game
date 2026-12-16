@@ -78,6 +78,12 @@ Le jeu de référence est `games/machine-a-sous/` : inspirez-vous-en, sans le co
   qui se ferme seule après 1,5 à 3,5 s ou d'un toucher :
   « GAGNÉ ! » (vert), « JACKPOT ! » ou gros gain (rouge + confettis), « Perdu… » (bleu nuit),
   avec le détail (symboles, points) et la mention « Touche pour continuer ».
+- **Place à l'écran** : le jeu domine. Le moins de boutons possible : on joue en **touchant directement le jeu**
+  (dans la machine à sous, toucher la machine lance les rouleaux, sans bouton SPIN ni mise). Une consigne animée
+  (👈 « Touche la machine pour jouer ! ») et un cadre qui « respire » montrent quoi faire. Les réglages (son,
+  règles) sont de petites icônes rondes. Les éléments de jeu gardent leurs proportions et grandissent avec l'écran.
+- **Parties courtes** : peu de crédits au départ (5 dans la machine à sous). Quand il n'y en a plus, un toucher
+  en redonne (« Cadeau du Père Noël ! »).
 - **Feedback** : petit son et vibration courte (15–60 ms) à chaque action importante.
 
 ## 5. Le SDK facultatif
