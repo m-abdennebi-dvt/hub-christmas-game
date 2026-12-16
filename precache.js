@@ -1,5 +1,5 @@
 /* Fichier généré par tools/build.mjs : ne pas modifier à la main. */
-self.PRECACHE_VERSION = '36b0fbac38';
+self.PRECACHE_VERSION = '9fe45e5c52';
 self.PRECACHE_FILES = [
   "./",
   "./css/common.css",
@@ -10,6 +10,10 @@ self.PRECACHE_FILES = [
   "./games/machine-a-sous/kit.js",
   "./games/machine-a-sous/slot.css",
   "./games/machine-a-sous/slot.js",
+  "./games/memory/game.js",
+  "./games/memory/game.json",
+  "./games/memory/index.html",
+  "./games/memory/style.css",
   "./games/registry.json",
   "./games/ton-cadeau/game.js",
   "./games/ton-cadeau/game.json",

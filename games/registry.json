@@ -17,6 +17,15 @@
       "iconType": "emoji",
       "order": 2,
       "url": "games/ton-cadeau/index.html"
+    },
+    {
+      "id": "memory",
+      "name": "Memory de Noël",
+      "description": "Retrouve les 9 paires le plus vite possible !",
+      "icon": "🧠",
+      "iconType": "emoji",
+      "order": 3,
+      "url": "games/memory/index.html"
     }
   ]
 }
