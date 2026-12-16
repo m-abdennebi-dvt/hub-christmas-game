@@ -88,18 +88,25 @@ h1 {
 }
 .home-btn {
   position: absolute;
-  top: calc(6px + env(safe-area-inset-top));
-  left: calc(6px + env(safe-area-inset-left));
-  width: 42px;
-  height: 42px;
-  border: 2px solid rgba(255, 255, 255, .35);
+  z-index: 1;
+  top: calc(5px + env(safe-area-inset-top));
+  left: calc(5px + env(safe-area-inset-left));
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 2px solid var(--gold);
   border-radius: 50%;
-  background: rgba(0, 0, 0, .45);
-  color: #fff;
-  font-size: 20px;
-  opacity: .75;
+  background: linear-gradient(160deg, var(--red), var(--red-dark));
+  color: var(--snow);
+  font-size: 23px;
+  line-height: 1;
+  box-shadow: 0 3px 0 #65111a, 0 4px 10px rgba(0, 0, 0, .5);
+  touch-action: manipulation;
 }
-.home-btn:active { transform: scale(.92); opacity: 1; }
+.home-btn:focus-visible { outline: 3px solid var(--snow); outline-offset: 2px; }
+.home-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #65111a; }
 
 /* ---------- Vidéo d'attente ---------- */
 .attract {
