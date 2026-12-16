@@ -4,7 +4,8 @@
  *
  * 1. Cherche chaque dossier games/<id>/ qui contient un index.html.
  * 2. Lit son game.json s'il existe (sinon : nom tiré du dossier, icône 🎮).
- * 3. Écrit games/registry.json : la liste des jeux affichés par le hub.
+ * 3. Écrit games/registry.json : la liste des jeux affichés par le hub, et la vidéo
+ *    d'attente (attract/attente.mp4, .webm ou .gif) si elle existe.
  * 4. Écrit precache.js : tous les fichiers du site à mettre en cache hors ligne,
  *    avec une version calculée sur leur contenu (les téléphones se mettent à jour
  *    tout seuls dès qu'un fichier change).
@@ -29,6 +30,15 @@ const PRECACHE = join(ROOT, 'precache.js');
 const IGNORED_DIRS = new Set(['.git', '.github', 'node_modules', 'tools']);
 const IGNORED_FILES = new Set(['sw.js', 'precache.js', 'README.md', 'AGENTS.md', 'CLAUDE.md', 'LICENSE', '.nojekyll', 'package.json']);
 
+/* Vidéo d'attente affichée après un moment sans toucher l'écran.
+   Si plusieurs fichiers existent, le premier de cette liste gagne. */
+const ATTRACT_FILES = [
+  ['attente.mp4', 'video'],
+  ['attente.webm', 'video'],
+  ['attente.gif', 'image'],
+  ['attente.webp', 'image'],
+];
+
 const args = new Set(process.argv.slice(2));
 
 if (args.has('--install-hook')) installHook();
@@ -36,7 +46,8 @@ else build();
 
 function build() {
   const games = discoverGames();
-  const registry = JSON.stringify({ games }, null, 2) + '\n';
+  const attract = findAttract();
+  const registry = JSON.stringify(attract ? { games, attract } : { games }, null, 2) + '\n';
 
   // Le registre fait partie des fichiers mis en cache : on calcule la liste avec son nouveau contenu
   const files = listFiles(ROOT).filter((f) => f !== 'games/registry.json').concat('games/registry.json').sort();
@@ -65,6 +76,7 @@ function build() {
   writeFileSync(REGISTRY, registry);
   writeFileSync(PRECACHE, precache);
   console.log(`✓ ${games.length} jeu(x) : ${games.map((g) => g.id).join(', ') || 'aucun'}`);
+  console.log(attract ? `✓ Vidéo d'attente : ${attract.src}` : '· Pas de vidéo d\'attente (attract/attente.mp4, .webm ou .gif)');
   console.log(`✓ ${files.length + 1} fichiers en cache hors ligne, version ${version}`);
 }
 
@@ -108,6 +120,17 @@ function discoverGames() {
     });
   }
   return games.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'fr'));
+}
+
+function findAttract() {
+  for (const [name, type] of ATTRACT_FILES) {
+    const path = join(ROOT, 'attract', name);
+    if (!existsSync(path)) continue;
+    const mb = statSync(path).size / 1e6;
+    if (mb > 15) console.warn(`⚠ attract/${name} pèse ${mb.toFixed(1)} Mo : visez moins de 8 Mo (tout est téléchargé sur le téléphone).`);
+    return { src: `attract/${name}`, type };
+  }
+  return null;
 }
 
 function prettify(id) {

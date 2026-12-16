@@ -63,6 +63,40 @@ Un jeu peut inclure `<script src="../../sdk/hub-sdk.js"></script>` pour avoir `H
 sons (`sound`, `melody`), `vibrate`, sauvegarde (`save` / `load`), `exit()` pour revenir au menu,
 et le réglage du son du hub (`muted`). Voir l'en-tête de `sdk/hub-sdk.js`.
 
+## Vidéo d'attente (écran de veille)
+
+Après **30 secondes** sans toucher l'écran (dans le menu comme dans un jeu), le hub affiche une vidéo
+en boucle par-dessus tout. Un toucher la ferme et on retrouve l'écran où l'on était.
+
+**Le fichier**
+- Dossier : `attract/` à la racine du dépôt.
+- Nom : `attente.mp4` (recommandé), `attente.webm` ou `attente.gif`. Un seul suffit. S'il y en a
+  plusieurs, l'ordre de priorité est mp4, puis webm, puis gif.
+- Ensuite : `node tools/build.mjs`, commit, push (comme pour un jeu).
+
+**Le format à respecter**
+
+| | GIF | MP4 (recommandé) |
+| --- | --- | --- |
+| Taille d'image | 1280×576 (ou 1600×720) | 1600×720 |
+| Proportions | 20:9, paysage (l'écran de l'A22) | 20:9, paysage |
+| Durée | 5 à 15 s, boucle sans coupure | 5 à 15 s, boucle sans coupure |
+| Fluidité | 12 à 15 images/s | 24 à 30 images/s |
+| Poids | **moins de 8 Mo** (15 Mo maximum) | **moins de 5 Mo** |
+| Son | aucun | aucun (la vidéo est lue sans le son) |
+| Encodage | boucle infinie | H.264, `yuv420p`, « faststart » |
+
+- L'image remplit tout l'écran : si les proportions diffèrent, les bords sont rognés. Gardez le texte et
+  les éléments importants **au centre**, à l'écart des bords (environ 10 %).
+- Laissez libre le **bas de l'image au centre** : le hub y affiche « 👆 Touche l'écran pour jouer ! ».
+- Le fichier est téléchargé sur le téléphone pour marcher hors ligne : plus il est léger, mieux c'est.
+  Un MP4 est souvent 5 à 10 fois plus léger qu'un GIF, pour une image plus belle.
+- Pour convertir un GIF en MP4 :
+  `ffmpeg -i attente.gif -movflags +faststart -pix_fmt yuv420p -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -an attente.mp4`
+
+Pour tester sans attendre 30 s, ajoutez `?attente=5` à l'adresse du hub (5 secondes).
+Le fichier `attract/attente.gif` actuel est un GIF de test, à remplacer.
+
 ## Comment ça marche
 
 | Fichier | Rôle |
@@ -73,6 +107,7 @@ et le réglage du son du hub (`muted`). Voir l'en-tête de `sdk/hub-sdk.js`.
 | `precache.js` | **Généré** : les fichiers à mettre en cache et la version |
 | `sw.js` | Service worker (hors ligne), à ne pas modifier |
 | `sdk/hub-sdk.js` | Outils facultatifs pour les jeux |
+| `attract/` | Vidéo d'attente affichée après 30 s d'inactivité |
 | `tools/` | Scripts (jamais envoyés au téléphone) |
 
 Le jeu s'ouvre dans un cadre par-dessus le menu, sans changer de page : le plein écran est conservé,
