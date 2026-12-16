@@ -10,87 +10,7 @@
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/common.css">
-  <style>
-    main {
-      position: relative;
-      z-index: 1;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 4px 18px 28px;
-    }
-    h1 {
-      margin: 6px 0 4px;
-      font-size: clamp(30px, 9vw, 44px);
-      text-align: center;
-      line-height: 1.1;
-      text-shadow: 0 3px 0 var(--red-dark), 0 0 24px rgba(255, 209, 102, .45);
-    }
-    .subtitle { margin: 0 0 22px; opacity: .8; text-align: center; }
-
-    .games {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      width: 100%;
-      max-width: 480px;
-    }
-    .game {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 150px;
-      padding: 16px 10px;
-      border: 3px solid var(--gold);
-      border-radius: var(--radius);
-      background: linear-gradient(160deg, var(--red), var(--red-dark));
-      color: var(--snow);
-      text-align: center;
-      text-decoration: none;
-      box-shadow: 0 6px 0 rgba(0, 0, 0, .35);
-      transition: transform .1s;
-    }
-    .game:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
-    .game.featured { grid-column: 1 / -1; min-height: 180px; }
-    .game .emoji { font-size: 54px; line-height: 1; }
-    .game.featured .emoji { font-size: 72px; }
-    .game .name { font-size: 19px; font-weight: bold; }
-    .game.soon {
-      border-color: rgba(255, 255, 255, .25);
-      background: rgba(255, 255, 255, .07);
-      box-shadow: none;
-      opacity: .7;
-    }
-    .badge {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      padding: 3px 8px;
-      border-radius: 99px;
-      background: rgba(0, 0, 0, .35);
-      font-size: 12px;
-    }
-    .featured .badge { background: var(--gold); color: #5a3b00; font-weight: bold; }
-    .offline-note { margin-top: 26px; font-size: 13px; opacity: .6; text-align: center; }
-
-    /* Téléphone à l'horizontale : les 3 jeux sur une ligne, sans défilement */
-    @media (orientation: landscape) {
-      body { overflow: hidden; height: 100dvh; }
-      .topbar { position: absolute; top: 0; left: 0; right: 0; }
-      main { justify-content: center; padding: 8px 76px; height: 100dvh; }
-      h1 { margin: 0; font-size: clamp(26px, 9dvh, 44px); }
-      .subtitle { margin: 2px 0 clamp(8px, 4dvh, 22px); }
-      .games { grid-template-columns: 1.4fr 1fr 1fr; max-width: 820px; }
-      .game, .game.featured { grid-column: auto; min-height: clamp(120px, 50dvh, 220px); }
-      .game .emoji { font-size: clamp(40px, 14dvh, 64px); }
-      .game.featured .emoji { font-size: clamp(52px, 18dvh, 84px); }
-      .offline-note { margin-top: clamp(6px, 3dvh, 20px); }
-    }
-  </style>
+  <link rel="stylesheet" href="css/hub.css">
 </head>
 <body>
   <header class="topbar">
@@ -98,50 +18,19 @@
     <button class="icon-btn" data-action="mute" aria-label="Son">🔊</button>
   </header>
 
-  <main>
+  <main class="menu">
     <h1>Hub de Noël</h1>
     <p class="subtitle">Choisis ton mini-jeu 🎄</p>
-
-    <nav class="games">
-      <a class="game featured" href="games/machine-a-sous/index.html" data-sound>
-        <span class="badge">Jouer !</span>
-        <span class="emoji">🎰</span>
-        <span class="name">Machine à sous de Noël</span>
-      </a>
-      <div class="game soon" data-soon>
-        <span class="badge">Bientôt</span>
-        <span class="emoji">🎁</span>
-        <span class="name">Attrape les cadeaux</span>
-      </div>
-      <div class="game soon" data-soon>
-        <span class="badge">Bientôt</span>
-        <span class="emoji">🧠</span>
-        <span class="name">Memory de Noël</span>
-      </div>
-    </nav>
-
+    <nav class="games" id="games" aria-label="Jeux"></nav>
     <p class="offline-note" id="offline-note">Préparation du mode hors ligne…</p>
   </main>
 
+  <!-- Le jeu choisi s'ouvre ici, par-dessus le menu, sans quitter la page (le plein écran est conservé) -->
+  <section class="player" id="player" hidden>
+    <button class="home-btn" id="home-btn" aria-label="Retour au menu">🏠</button>
+  </section>
+
   <script src="js/common.js"></script>
-  <script>
-    Hub.startSnow();
-    Hub.wireTopbar();
-    Hub.registerServiceWorker('sw.js');
-    Hub.autoFullscreen();
-
-    document.querySelectorAll('[data-soon]').forEach((el) =>
-      el.addEventListener('click', () => { Hub.click(); Hub.toast('Ce jeu arrive bientôt 🎅'); }));
-    document.querySelectorAll('[data-sound]').forEach((el) =>
-      el.addEventListener('click', () => Hub.click()));
-
-    // Indique quand tout est en cache et que le jeu marche sans internet
-    const note = document.getElementById('offline-note');
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.ready.then(() => { note.textContent = '✔ Prêt à jouer hors ligne'; });
-    } else {
-      note.textContent = 'Mode hors ligne non disponible sur ce navigateur';
-    }
-  </script>
+  <script src="js/hub.js"></script>
 </body>
 </html>

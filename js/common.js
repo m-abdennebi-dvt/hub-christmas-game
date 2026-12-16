@@ -1,4 +1,4 @@
-/* Outils partagés par le hub et tous les mini-jeux. */
+/* Outils du hub (la coquille). Les jeux ne dépendent pas de ce fichier. */
 (function () {
   'use strict';
 
@@ -164,7 +164,7 @@
   Hub.registerServiceWorker = function (swUrl) {
     if (!('serviceWorker' in navigator)) return;
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register(swUrl).catch((err) => console.warn('Service worker :', err));
+      navigator.serviceWorker.register(swUrl, { updateViaCache: 'none' }).catch((err) => console.warn('Service worker :', err));
     });
   };
 

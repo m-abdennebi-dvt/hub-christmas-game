@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>__NAME__</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Jeu d'exemple : touche le cadeau pour marquer des points.
+       Remplacez tout le contenu de ce dossier par votre propre jeu. -->
+  <main>
+    <h1>__NAME__</h1>
+    <p class="score">Score : <span id="score">0</span></p>
+    <button id="target" aria-label="Cible">__ICON__</button>
+    <p class="hint">Touche l'icône le plus vite possible !</p>
+  </main>
+
+  <!-- Facultatif : outils communs du hub (son, vibration, sauvegarde). Supprimez la ligne si inutile. -->
+  <script src="../../sdk/hub-sdk.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
