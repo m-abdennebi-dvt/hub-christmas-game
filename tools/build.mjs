@@ -27,7 +27,7 @@ const PRECACHE = join(ROOT, 'precache.js');
 
 /* Ce qui n'est jamais servi au téléphone, donc jamais mis en cache */
 const IGNORED_DIRS = new Set(['.git', '.github', 'node_modules', 'tools']);
-const IGNORED_FILES = new Set(['sw.js', 'precache.js', 'README.md', 'LICENSE', '.nojekyll', 'package.json']);
+const IGNORED_FILES = new Set(['sw.js', 'precache.js', 'README.md', 'AGENTS.md', 'CLAUDE.md', 'LICENSE', '.nojekyll', 'package.json']);
 
 const args = new Set(process.argv.slice(2));
 
